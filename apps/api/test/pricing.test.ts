@@ -57,7 +57,7 @@ describe("pricing (deterministic decimal math)", () => {
 
   it("values longer payment terms using cost of capital", () => {
     expect(effectiveCostWithPaymentTerms("10000", 0, 0.08)).toBe("10000.00");
-    expect(effectiveCostWithPaymentTerms("10000", 90, 0.08)).toBe("9806.56") // 10000 / (1 + 0.08*90/365) = 9806.555… half-up;
+    expect(effectiveCostWithPaymentTerms("10000", 90, 0.08)).toBe("9806.56"); // 10000 / (1 + 0.08*90/365) = 9806.555… half-up
   });
 
   it("computes savings (negative when overspending)", () => {
