@@ -1,8 +1,0 @@
-{
-  "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "types": ["node"],
-    "rootDir": "../.."
-  },
-  "include": ["src", "test", "../../evals/**/*.ts", "drizzle.config.ts", "vitest.config.ts"]
-}

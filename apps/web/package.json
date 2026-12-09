@@ -1,9 +1,0 @@
-{
-  "name": "@procureiq/web",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "dev": "echo \"web app arrives in milestone 19\""
-  }
-}
