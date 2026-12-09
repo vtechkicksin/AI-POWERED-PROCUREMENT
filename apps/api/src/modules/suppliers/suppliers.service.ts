@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, gte, ilike, inArray, or, sql, type SQL } fro
 import { z } from "zod";
 import { RISK_LEVELS, SUPPLIER_STATUSES } from "@procureiq/shared";
 import type { Tx } from "../../db/client.js";
+import { sequential } from "../../db/sequential.js";
 import { purchaseOrders, quotations, supplierProducts, suppliers } from "../../db/schema.js";
 import type { TenantContext } from "../../db/tenant.js";
 import { notFound } from "../../core/errors.js";
@@ -65,7 +66,7 @@ export async function listSuppliers(tx: Tx, ctx: TenantContext, f: z.infer<typeo
   }[f.sort];
 
   const cond = where.length ? and(...where) : undefined;
-  const [items, [{ total } = { total: 0 }]] = await Promise.all([
+  const [items, [{ total } = { total: 0 }]] = await sequential([
     tx.select().from(suppliers).where(cond).orderBy(order).limit(f.pageSize).offset(offsetOf(f)),
     tx.select({ total: count() }).from(suppliers).where(cond),
   ]);
@@ -84,7 +85,7 @@ export async function getSupplier(tx: Tx, ctx: TenantContext, id: string) {
     .where(and(eq(suppliers.id, id), ctx.orgId ? eq(suppliers.organizationId, ctx.orgId) : undefined));
   if (!s) throw notFound("Supplier");
 
-  const [products, recentQuotes, poStats] = await Promise.all([
+  const [products, recentQuotes, poStats] = await sequential([
     tx.select().from(supplierProducts).where(eq(supplierProducts.supplierId, id)).orderBy(asc(supplierProducts.name)),
     tx
       .select({
