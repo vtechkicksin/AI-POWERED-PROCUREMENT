@@ -77,7 +77,7 @@ export class MockProvider implements LlmProvider {
     const promptChars = req.system.length + JSON.stringify(req.messages).length + JSON.stringify(req.tools ?? []).length;
     const outputChars = JSON.stringify(content).length;
     return {
-      model: "mock-claude",
+      model: req.model,
       content,
       assistantContent: content,
       stopReason: content.some((b) => b.type === "tool_use") ? "tool_use" : "end_turn",

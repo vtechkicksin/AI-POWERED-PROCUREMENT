@@ -12,6 +12,7 @@ const PRICES: Record<string, { input: number; output: number }> = {
   // The mock provider is free, but we price it like Opus 5.5 so dashboards and
   // eval reports show realistic cost estimates for demo runs.
   "mock-claude": { input: 4, output: 20 },
+  "mock-claude-fallback": { input: 0.1, output: 0.5 },
 };
 
 export function estimateCostUsd(model: string, inputTokens: number, outputTokens: number): string {
