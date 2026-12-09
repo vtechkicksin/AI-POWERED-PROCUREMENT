@@ -81,14 +81,25 @@ const orgId = () =>
     .references(() => organizations.id, { onDelete: "cascade" });
 
 // ---------------------------------------------------------------- tenancy & identity
+export type ScoringWeights = {
+  cost: number;
+  delivery: number;
+  availability: number;
+  paymentTerms: number;
+  performance: number;
+  risk: number;
+};
+
 export type OrgSettings = {
   /** Supplier-comparison weights; normalised to sum 1 at use time. */
-  scoringWeights: { cost: number; delivery: number; paymentTerms: number; performance: number; risk: number };
+  scoringWeights: ScoringWeights;
   /** PR/PO above this grand total need an APPROVER (not just ORG_ADMIN). */
   approvalThreshold: number;
   currency: string;
   /** Extraction confidence below this pauses the workflow for human review. */
   minExtractionConfidence: number;
+  /** Annual cost of capital used to value longer payment terms (0.08 = 8%). */
+  annualCostOfCapital: number;
 };
 
 export const organizations = pgTable("organizations", {

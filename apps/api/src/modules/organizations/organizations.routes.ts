@@ -2,31 +2,18 @@ import type { FastifyInstance } from "fastify";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { organizations, type OrgSettings } from "../../db/schema.js";
+import { DEFAULT_ORG_SETTINGS, resolveSettings, ScoringWeightsSchema } from "../../domain/org-settings.js";
 import { withTenant } from "../../db/tenant.js";
 import { requireOrg, requirePermission } from "../../core/auth.js";
 import { notFound, parse } from "../../core/errors.js";
 import { audit } from "../../core/audit.js";
 
-export const DEFAULT_ORG_SETTINGS: OrgSettings = {
-  scoringWeights: { cost: 0.4, delivery: 0.2, paymentTerms: 0.1, performance: 0.2, risk: 0.1 },
-  approvalThreshold: 25_000,
-  currency: "USD",
-  minExtractionConfidence: 0.7,
-};
-
-const Weights = z.object({
-  cost: z.number().min(0).max(1),
-  delivery: z.number().min(0).max(1),
-  paymentTerms: z.number().min(0).max(1),
-  performance: z.number().min(0).max(1),
-  risk: z.number().min(0).max(1),
-});
-
 const SettingsPatch = z.object({
-  scoringWeights: Weights.refine((w) => Object.values(w).some((v) => v > 0), "At least one weight must be > 0").optional(),
+  scoringWeights: ScoringWeightsSchema.optional(),
   approvalThreshold: z.number().min(0).optional(),
   currency: z.string().length(3).optional(),
   minExtractionConfidence: z.number().min(0).max(1).optional(),
+  annualCostOfCapital: z.number().min(0).max(1).optional(),
 });
 
 const CreateOrg = z.object({
@@ -54,7 +41,7 @@ export async function organizationRoutes(app: FastifyInstance) {
     const orgId = requireOrg(req);
     const [o] = await withTenant(req.ctx, (tx) => tx.select().from(organizations).where(eq(organizations.id, orgId)));
     if (!o) throw notFound("Organization");
-    return o.settings;
+    return resolveSettings(o.settings);
   });
 
   app.patch(
@@ -66,7 +53,7 @@ export async function organizationRoutes(app: FastifyInstance) {
       return withTenant(req.ctx, async (tx) => {
         const [o] = await tx.select().from(organizations).where(eq(organizations.id, orgId));
         if (!o) throw notFound("Organization");
-        const settings: OrgSettings = { ...o.settings, ...patch } as OrgSettings;
+        const settings: OrgSettings = { ...resolveSettings(o.settings), ...patch };
         await tx.update(organizations).set({ settings }).where(eq(organizations.id, orgId));
         await audit(tx, req.ctx, "org.settings.update", "organization", orgId, { fields: Object.keys(patch) });
         return settings;
