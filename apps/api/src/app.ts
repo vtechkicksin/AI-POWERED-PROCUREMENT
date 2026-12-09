@@ -9,6 +9,7 @@ import { authRoutes } from "./modules/auth/auth.routes.js";
 import { userRoutes } from "./modules/users/users.routes.js";
 import { organizationRoutes } from "./modules/organizations/organizations.routes.js";
 import { supplierRoutes } from "./modules/suppliers/suppliers.routes.js";
+import { purchaseRequestRoutes } from "./modules/purchase-requests/pr.routes.js";
 
 export async function buildApp(opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({
@@ -47,6 +48,7 @@ export async function buildApp(opts: { logger?: boolean } = {}): Promise<Fastify
       await api.register(userRoutes);
       await api.register(organizationRoutes);
       await api.register(supplierRoutes);
+      await api.register(purchaseRequestRoutes);
     },
     { prefix: "/api" },
   );
