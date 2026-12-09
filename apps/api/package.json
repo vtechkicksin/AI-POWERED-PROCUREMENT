@@ -16,9 +16,12 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
     "@fastify/cors": "^11.4.3",
     "@fastify/jwt": "^10.2.9",
     "@fastify/rate-limit": "^11.3.0",
+    "@langchain/core": "^1.5.3",
+    "@langchain/textsplitters": "^1.0.2",
     "@procureiq/shared": "*",
     "bcryptjs": "^3.0.3",
     "decimal.js": "^10.6.0",
