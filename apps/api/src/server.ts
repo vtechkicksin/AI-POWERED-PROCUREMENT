@@ -1,11 +1,20 @@
-import Fastify from "fastify";
+import { buildApp } from "./app.js";
 import { config } from "./config.js";
+import { closeDb } from "./db/client.js";
 
-const app = Fastify({ logger: { level: config.NODE_ENV === "production" ? "info" : "debug" } });
+const app = await buildApp();
 
-app.get("/health", async () => ({ status: "ok" }));
+const shutdown = async () => {
+  await app.close();
+  await closeDb();
+  process.exit(0);
+};
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
 
-app.listen({ port: config.API_PORT, host: "0.0.0.0" }).catch((err) => {
+try {
+  await app.listen({ port: config.API_PORT, host: "0.0.0.0" });
+} catch (err) {
   app.log.error(err);
   process.exit(1);
-});
+}
