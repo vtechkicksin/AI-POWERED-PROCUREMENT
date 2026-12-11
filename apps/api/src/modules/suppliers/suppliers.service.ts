@@ -1,10 +1,24 @@
 import { hasPermission } from '@procurement/shared';
-import { and, asc, count, eq, ne } from 'drizzle-orm';
+import {
+  and,
+  arrayContains,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { AuthContext } from '../../auth/authenticate.js';
 import { recordAudit } from '../../core/audit.js';
 import { isUniqueViolation } from '../../core/db-errors.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors.js';
-import { offsetOf, toPage, type PaginationQuery } from '../../core/pagination.js';
+import { offsetOf, toPage } from '../../core/pagination.js';
+import { escapeLike } from '../../core/sql.js';
 import { supplierContacts, supplierProducts, suppliers } from '../../db/schema/index.js';
 import type { Tx } from '../../db/tenant.js';
 import {
@@ -12,6 +26,7 @@ import {
   type ContactInput,
   type CreateProductInput,
   type CreateSupplierInput,
+  type ListSuppliersQuery,
   type UpdateContactInput,
   type UpdateProductInput,
   type UpdateSupplierInput,
@@ -106,15 +121,63 @@ async function requireSupplier(tx: Tx, id: string) {
 // Suppliers
 // ---------------------------------------------------------------------------
 
-export async function listSuppliers(tx: Tx, actor: AuthContext, query: PaginationQuery) {
+/** ORDER BY for each sort key. Ratings can be NULL (unrated): those always go last. */
+const SORT_ORDER: Record<ListSuppliersQuery['sort'], SQL[]> = {
+  name: [asc(suppliers.name)],
+  '-name': [desc(suppliers.name)],
+  createdAt: [asc(suppliers.createdAt)],
+  '-createdAt': [desc(suppliers.createdAt)],
+  rating: [sql`${suppliers.internalRating} ASC NULLS LAST`],
+  '-rating': [sql`${suppliers.internalRating} DESC NULLS LAST`],
+};
+
+export async function listSuppliers(tx: Tx, actor: AuthContext, query: ListSuppliersQuery) {
+  const internal = canSeeInternal(actor);
+
+  // Filtering or sorting by a hidden field would leak it ("which suppliers are rated >= 4?").
+  if (!internal) {
+    const details = [];
+    if (query.minRating !== undefined) {
+      details.push({ path: 'minRating', message: 'not available for your role' });
+    }
+    if (query.sort.endsWith('rating')) {
+      details.push({ path: 'sort', message: 'not available for your role' });
+    }
+    if (details.length > 0) throw new ValidationError('Invalid request', details);
+  }
+
+  const pattern = query.search ? `%${escapeLike(query.search)}%` : undefined;
+  // RLS already limits rows to the caller's organization; these only narrow further.
+  const where = and(
+    pattern
+      ? or(
+          ilike(suppliers.name, pattern),
+          ilike(suppliers.legalName, pattern),
+          ilike(suppliers.email, pattern),
+          ilike(suppliers.city, pattern),
+        )
+      : undefined,
+    query.status ? eq(suppliers.status, query.status) : undefined,
+    // categories @> ARRAY['steel'] — can use the GIN index from migration 0003.
+    query.category ? arrayContains(suppliers.categories, [query.category]) : undefined,
+    query.country ? sql`lower(${suppliers.country}) = ${query.country.toLowerCase()}` : undefined,
+    query.minRating !== undefined ? gte(suppliers.internalRating, query.minRating) : undefined,
+  );
+
   const rows = await tx
     .select(supplierColumns)
     .from(suppliers)
-    .orderBy(asc(suppliers.name), asc(suppliers.id))
+    .where(where)
+    // id breaks ties, so the same row never shows up on two pages.
+    .orderBy(...SORT_ORDER[query.sort], asc(suppliers.id))
     .limit(query.pageSize)
     .offset(offsetOf(query));
-  const [{ total } = { total: 0 }] = await tx.select({ total: count() }).from(suppliers);
-  const internal = canSeeInternal(actor);
+  // Same filters, so "total" counts what the list shows.
+  const [{ total } = { total: 0 }] = await tx
+    .select({ total: count() })
+    .from(suppliers)
+    .where(where);
+
   return toPage(
     rows.map((s) => present(s, internal)),
     total,

@@ -123,7 +123,25 @@ export const updateProductSchema = z
 export type CreateProductInput = z.infer<typeof createProductSchema>;
 export type UpdateProductInput = z.infer<typeof updateProductSchema>;
 
-export const listSuppliersQuerySchema = paginationQuerySchema; // search/filters: 4.3
+/** Sort keys; a leading "-" means descending. Rating sorts are for supplier managers only. */
+export const SUPPLIER_SORTS = [
+  'name',
+  '-name',
+  'createdAt',
+  '-createdAt',
+  'rating',
+  '-rating',
+] as const;
+
+export const listSuppliersQuerySchema = paginationQuerySchema.extend({
+  search: z.string().trim().min(1).max(100).optional(),
+  status: supplierStatusSchema.optional(), // omitted = all statuses
+  category: z.string().trim().toLowerCase().min(1).max(50).optional(),
+  country: z.string().trim().min(1).max(100).optional(),
+  minRating: z.coerce.number().int().min(1).max(5).optional(), // supplier managers only
+  sort: z.enum(SUPPLIER_SORTS).default('name'),
+});
+export type ListSuppliersQuery = z.infer<typeof listSuppliersQuerySchema>;
 
 export const supplierParamsSchema = z.object({ id: z.guid() });
 export const contactParamsSchema = z.object({ id: z.guid(), contactId: z.guid() });

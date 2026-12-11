@@ -1,6 +1,7 @@
 import { and, count, desc, eq, ilike, or, type SQL } from 'drizzle-orm';
 import type { AuthContext } from '../../auth/authenticate.js';
 import { recordAudit } from '../../core/audit.js';
+import { escapeLike } from '../../core/sql.js';
 import { isUniqueViolation } from '../../core/db-errors.js';
 import {
   ConflictError,
@@ -30,7 +31,6 @@ export const publicUserColumns = {
 };
 
 /** Escapes LIKE wildcards so a search for "50%" matches literally. */
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 export async function listUsers(tx: Tx, query: ListUsersQuery) {
   // No org filter needed for tenant users: RLS already limits rows to their organization.
