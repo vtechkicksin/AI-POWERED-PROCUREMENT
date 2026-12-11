@@ -29,6 +29,7 @@ const ROUTES: { method: HTTPMethods; url: string; access: Access }[] = [
   { method: 'GET', url: '/audit-log', access: 'audit.read' },
   { method: 'GET', url: '/suppliers', access: 'supplier.read' },
   { method: 'GET', url: '/suppliers/:id', access: 'supplier.read' },
+  { method: 'GET', url: '/suppliers/:id/performance', access: 'supplier.read' },
   { method: 'POST', url: '/suppliers', access: 'supplier.manage' },
   { method: 'PATCH', url: '/suppliers/:id', access: 'supplier.manage' },
   { method: 'POST', url: '/suppliers/:id/contacts', access: 'supplier.manage' },

@@ -7,6 +7,7 @@ import {
   createProductSchema,
   createSupplierSchema,
   listSuppliersQuerySchema,
+  performanceQuerySchema,
   productParamsSchema,
   supplierParamsSchema,
   updateContactSchema,
@@ -19,6 +20,7 @@ import {
   createSupplier,
   deleteContact,
   getSupplier,
+  getSupplierPerformance,
   listSuppliers,
   updateContact,
   updateProduct,
@@ -43,6 +45,15 @@ export async function suppliersRoutes(app: FastifyInstance): Promise<void> {
     const { id } = supplierParamsSchema.parse(request.params);
     const supplier = await withTenant(request.tenant, (tx) => getSupplier(tx, request.auth, id));
     return { supplier };
+  });
+
+  app.get('/suppliers/:id/performance', canRead, async (request) => {
+    const { id } = supplierParamsSchema.parse(request.params);
+    const { months } = performanceQuerySchema.parse(request.query);
+    const performance = await withTenant(request.tenant, (tx) =>
+      getSupplierPerformance(tx, id, months),
+    );
+    return { performance };
   });
 
   app.post('/suppliers', canManage, async (request, reply) => {

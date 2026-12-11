@@ -146,3 +146,8 @@ export type ListSuppliersQuery = z.infer<typeof listSuppliersQuerySchema>;
 export const supplierParamsSchema = z.object({ id: z.guid() });
 export const contactParamsSchema = z.object({ id: z.guid(), contactId: z.guid() });
 export const productParamsSchema = z.object({ id: z.guid(), productId: z.guid() });
+
+/** ?months=12 — the look-back window for performance metrics, by promised date. */
+export const performanceQuerySchema = z.object({
+  months: z.coerce.number().int().min(1).max(36).default(12),
+});

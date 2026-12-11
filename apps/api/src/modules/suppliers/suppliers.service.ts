@@ -19,8 +19,14 @@ import { isUniqueViolation } from '../../core/db-errors.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors.js';
 import { offsetOf, toPage } from '../../core/pagination.js';
 import { escapeLike } from '../../core/sql.js';
-import { supplierContacts, supplierProducts, suppliers } from '../../db/schema/index.js';
+import {
+  supplierContacts,
+  supplierDeliveries,
+  supplierProducts,
+  suppliers,
+} from '../../db/schema/index.js';
 import type { Tx } from '../../db/tenant.js';
+import { computePerformance } from './performance.js';
 import {
   paymentTermsError,
   type ContactInput,
@@ -427,4 +433,46 @@ export async function updateProduct(
     metadata: { supplierId },
   });
   return product;
+}
+
+// ---------------------------------------------------------------------------
+// Performance (delivery history)
+// ---------------------------------------------------------------------------
+
+export async function getSupplierPerformance(tx: Tx, supplierId: string, months: number) {
+  await requireSupplier(tx, supplierId);
+  const d = supplierDeliveries;
+  const isLate = sql`${d.deliveredDate} > ${d.promisedDate}`;
+
+  // SQL only COUNTS; computePerformance() does the maths. date - date = whole days in Postgres.
+  const [counts] = await tx
+    .select({
+      total: count(),
+      delivered: count(d.deliveredDate), // count(column) skips NULLs
+      onTime: sql<number>`count(*) FILTER (WHERE ${d.deliveredDate} <= ${d.promisedDate})`.mapWith(
+        Number,
+      ),
+      late: sql<number>`count(*) FILTER (WHERE ${isLate})`.mapWith(Number),
+      totalDaysLate:
+        sql<number>`coalesce(sum(${d.deliveredDate} - ${d.promisedDate}) FILTER (WHERE ${isLate}), 0)`.mapWith(
+          Number,
+        ),
+      qualityIssues:
+        sql<number>`count(*) FILTER (WHERE ${d.deliveredDate} IS NOT NULL AND ${d.qualityIssue})`.mapWith(
+          Number,
+        ),
+      overdue:
+        sql<number>`count(*) FILTER (WHERE ${d.deliveredDate} IS NULL AND ${d.promisedDate} < current_date)`.mapWith(
+          Number,
+        ),
+    })
+    .from(d)
+    .where(
+      and(
+        eq(d.supplierId, supplierId),
+        sql`${d.promisedDate} > current_date - make_interval(months => ${months})`,
+      ),
+    );
+
+  return computePerformance(counts!, months);
 }
