@@ -105,6 +105,11 @@ function rethrowConflict(err: unknown): never {
   if (isUniqueViolation(err, 'supplier_products_sku_uq')) {
     throw new ConflictError('This supplier already has a product with this SKU');
   }
+  // Two requests making different contacts primary at the same moment: both clear the old
+  // primary, both write theirs, and the one-primary index rejects whichever commits second.
+  if (isUniqueViolation(err, 'supplier_contacts_one_primary_uq')) {
+    throw new ConflictError('Another primary contact was set at the same time, try again');
+  }
   throw err;
 }
 
@@ -302,10 +307,15 @@ export async function addContact(
   const supplier = await requireSupplier(tx, supplierId);
   if (input.isPrimary) await clearPrimary(tx, supplierId);
 
-  const [contact] = await tx
-    .insert(supplierContacts)
-    .values({ ...input, orgId: supplier.orgId, supplierId })
-    .returning(contactColumns);
+  let contact;
+  try {
+    [contact] = await tx
+      .insert(supplierContacts)
+      .values({ ...input, orgId: supplier.orgId, supplierId })
+      .returning(contactColumns);
+  } catch (err) {
+    rethrowConflict(err);
+  }
 
   await recordAudit(tx, {
     orgId: supplier.orgId,
@@ -329,11 +339,16 @@ export async function updateContact(
   if (patch.isPrimary) await clearPrimary(tx, supplierId, contactId);
 
   // The contact must belong to THIS supplier, not just to the organization.
-  const [contact] = await tx
-    .update(supplierContacts)
-    .set(patch)
-    .where(and(eq(supplierContacts.id, contactId), eq(supplierContacts.supplierId, supplierId)))
-    .returning(contactColumns);
+  let contact;
+  try {
+    [contact] = await tx
+      .update(supplierContacts)
+      .set(patch)
+      .where(and(eq(supplierContacts.id, contactId), eq(supplierContacts.supplierId, supplierId)))
+      .returning(contactColumns);
+  } catch (err) {
+    rethrowConflict(err);
+  }
   if (!contact) throw new NotFoundError('Contact not found');
 
   await recordAudit(tx, {
