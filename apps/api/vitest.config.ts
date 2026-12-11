@@ -13,6 +13,8 @@ if (!testDatabaseUrl) {
 export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
+    // Runs once before all tests: applies migrations to the test database.
+    globalSetup: ['./test/global-setup.ts'],
     // Applied before any test file imports the app, so config.ts sees these values.
     // DATABASE_URL is swapped for the test database: tests never touch development data.
     env: {
