@@ -7,6 +7,8 @@ import { config } from './config.js';
 import { registerErrorHandler } from './core/error-handler.js';
 import { TooManyRequestsError } from './core/errors.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
+import { organizationsRoutes } from './modules/organizations/organizations.routes.js';
+import { usersRoutes } from './modules/users/users.routes.js';
 import { healthRoutes } from './routes/health.js';
 
 export interface BuildAppOptions {
@@ -47,6 +49,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
 
   await app.register(healthRoutes);
   await app.register(authRoutes, { loginRateLimitMax: options.loginRateLimitMax ?? 10 });
+  await app.register(organizationsRoutes);
+  await app.register(usersRoutes);
 
   return app;
 }
