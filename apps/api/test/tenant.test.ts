@@ -1,41 +1,28 @@
 import { eq, sql } from 'drizzle-orm';
-import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { db } from '../src/db/client.js';
 import { pool } from '../src/db/pool.js';
 import { users } from '../src/db/schema/index.js';
 import { withTenant } from '../src/db/tenant.js';
+import { createTestDb } from './helpers/db.js';
 
 // Test data is created/removed with the OWNER connection (bypasses RLS);
 // everything under test runs through withTenant as app_user (RLS applies).
-const owner = new pg.Client({ connectionString: process.env.DATABASE_URL_OWNER_TEST });
+const t = createTestDb('tenant');
 let orgA: string;
 let orgB: string;
 
-async function createOrgWithUser(slug: string, email: string): Promise<string> {
-  const { rows } = await owner.query<{ id: string }>(
-    `INSERT INTO organizations (name, slug) VALUES ($1, $1) RETURNING id`,
-    [slug],
-  );
-  const orgId = rows[0]!.id;
-  await owner.query(
-    `INSERT INTO users (org_id, email, password_hash, full_name, role)
-     VALUES ($1, $2, 'h', 'Test', 'employee')`,
-    [orgId, email],
-  );
-  return orgId;
-}
-
 beforeAll(async () => {
-  await owner.connect();
-  orgA = await createOrgWithUser('tenant-test-a', 'a@tenant.test');
-  orgB = await createOrgWithUser('tenant-test-b', 'b@tenant.test');
+  await t.connect();
+  orgA = await t.createOrg('org-a');
+  orgB = await t.createOrg('org-b');
+  await t.createUser({ orgId: orgA, localPart: 'a' });
+  await t.createUser({ orgId: orgB, localPart: 'b' });
 });
 
 afterAll(async () => {
-  await owner.query(`DELETE FROM users WHERE email LIKE '%@tenant.test'`);
-  await owner.query(`DELETE FROM organizations WHERE slug LIKE 'tenant-test-%'`);
-  await owner.end();
+  await t.cleanup();
+  await t.end();
   await pool.end();
 });
 
@@ -91,7 +78,9 @@ describe('withTenant', () => {
       }),
     ).rejects.toThrow('boom');
 
-    const { rows } = await owner.query(`SELECT 1 FROM users WHERE email = 'rollback@tenant.test'`);
+    const { rows } = await t.owner.query(
+      `SELECT 1 FROM users WHERE email = 'rollback@tenant.test'`,
+    );
     expect(rows).toHaveLength(0);
   });
 
