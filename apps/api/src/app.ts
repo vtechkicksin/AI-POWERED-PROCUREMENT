@@ -6,6 +6,7 @@ import './auth/jwt.js'; // JWT payload typings
 import { config } from './config.js';
 import { registerErrorHandler } from './core/error-handler.js';
 import { TooManyRequestsError } from './core/errors.js';
+import { auditRoutes } from './modules/audit/audit.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { organizationsRoutes } from './modules/organizations/organizations.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
@@ -51,6 +52,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(authRoutes, { loginRateLimitMax: options.loginRateLimitMax ?? 10 });
   await app.register(organizationsRoutes);
   await app.register(usersRoutes);
+  await app.register(auditRoutes);
 
   return app;
 }
