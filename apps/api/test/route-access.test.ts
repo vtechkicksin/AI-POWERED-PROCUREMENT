@@ -27,6 +27,15 @@ const ROUTES: { method: HTTPMethods; url: string; access: Access }[] = [
   { method: 'POST', url: '/users', access: 'user.manage' },
   { method: 'PATCH', url: '/users/:id', access: 'user.manage' },
   { method: 'GET', url: '/audit-log', access: 'audit.read' },
+  { method: 'GET', url: '/suppliers', access: 'supplier.read' },
+  { method: 'GET', url: '/suppliers/:id', access: 'supplier.read' },
+  { method: 'POST', url: '/suppliers', access: 'supplier.manage' },
+  { method: 'PATCH', url: '/suppliers/:id', access: 'supplier.manage' },
+  { method: 'POST', url: '/suppliers/:id/contacts', access: 'supplier.manage' },
+  { method: 'PATCH', url: '/suppliers/:id/contacts/:contactId', access: 'supplier.manage' },
+  { method: 'DELETE', url: '/suppliers/:id/contacts/:contactId', access: 'supplier.manage' },
+  { method: 'POST', url: '/suppliers/:id/products', access: 'supplier.manage' },
+  { method: 'PATCH', url: '/suppliers/:id/products/:productId', access: 'supplier.manage' },
 ];
 
 const routeKey = (method: string, url: string) => `${method} ${url}`;
@@ -50,7 +59,7 @@ let app: FastifyInstance;
 const call = (method: HTTPMethods, url: string, token?: string) =>
   app.inject({
     method,
-    url: url.replace(':id', UNKNOWN_ID),
+    url: url.replace(/:\w+/g, UNKNOWN_ID), // every path parameter (:id, :contactId, ...)
     headers: token ? { authorization: `Bearer ${token}` } : {},
     ...(method === 'POST' || method === 'PATCH' ? { payload: {} } : {}),
   });

@@ -9,6 +9,7 @@ import { TooManyRequestsError } from './core/errors.js';
 import { auditRoutes } from './modules/audit/audit.routes.js';
 import { authRoutes } from './modules/auth/auth.routes.js';
 import { organizationsRoutes } from './modules/organizations/organizations.routes.js';
+import { suppliersRoutes } from './modules/suppliers/suppliers.routes.js';
 import { usersRoutes } from './modules/users/users.routes.js';
 import { healthRoutes } from './routes/health.js';
 
@@ -60,6 +61,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(organizationsRoutes);
   await app.register(usersRoutes);
   await app.register(auditRoutes);
+  await app.register(suppliersRoutes);
 
   return app;
 }
