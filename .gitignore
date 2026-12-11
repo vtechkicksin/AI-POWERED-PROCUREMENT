@@ -1,0 +1,17 @@
+# dependencies & build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# uploaded documents (local storage)
+storage/
+
+# local tooling
+.DS_Store
+.claude/settings.local.json
