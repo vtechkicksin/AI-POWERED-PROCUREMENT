@@ -1,5 +1,9 @@
+import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { UnauthorizedError } from '../../core/errors.js';
+import { organizations, users } from '../../db/schema/index.js';
+import { withTenant } from '../../db/tenant.js';
 import { authenticate } from './auth.service.js';
 
 const loginBodySchema = z.object({
@@ -24,4 +28,27 @@ export async function authRoutes(app: FastifyInstance, opts: AuthRoutesOptions):
       return { token, user };
     },
   );
+
+  /** The current user's profile (the frontend calls this after login / page reload). */
+  app.get('/auth/me', { preHandler: app.authenticate }, async (request) => {
+    const user = await withTenant(request.tenant, async (tx) => {
+      const [row] = await tx
+        .select({
+          id: users.id,
+          email: users.email,
+          fullName: users.fullName,
+          role: users.role,
+          department: users.department,
+          orgId: users.orgId,
+          organizationName: organizations.name,
+        })
+        .from(users)
+        .leftJoin(organizations, eq(organizations.id, users.orgId))
+        .where(eq(users.id, request.auth.userId));
+      return row;
+    });
+    // Only possible if the user was deleted between authenticate and here.
+    if (!user) throw new UnauthorizedError();
+    return { user };
+  });
 }

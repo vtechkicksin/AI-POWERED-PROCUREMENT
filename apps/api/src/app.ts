@@ -1,6 +1,7 @@
 import fastifyJwt from '@fastify/jwt';
 import fastifyRateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance } from 'fastify';
+import { authenticatePlugin } from './auth/authenticate.js';
 import './auth/jwt.js'; // JWT payload typings
 import { config } from './config.js';
 import { registerErrorHandler } from './core/error-handler.js';
@@ -40,6 +41,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     global: false,
     errorResponseBuilder: () => new TooManyRequestsError(),
   });
+
+  // Adds app.authenticate (used as a preHandler on protected routes).
+  await app.register(authenticatePlugin);
 
   await app.register(healthRoutes);
   await app.register(authRoutes, { loginRateLimitMax: options.loginRateLimitMax ?? 10 });
