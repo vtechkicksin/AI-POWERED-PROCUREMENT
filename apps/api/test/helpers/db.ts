@@ -53,6 +53,8 @@ export function createTestDb(prefix: string) {
          AND actor_user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
       [`%@${prefix}.test`],
     );
+    // Supplier child rows (contacts, products, deliveries) go with ON DELETE CASCADE.
+    await owner.query(`DELETE FROM suppliers WHERE org_id IN (${orgFilter})`, [`${prefix}-%`]);
     await owner.query(`DELETE FROM users WHERE email LIKE $1`, [`%@${prefix}.test`]);
     await owner.query(`DELETE FROM organizations WHERE slug LIKE $1`, [`${prefix}-%`]);
   }
