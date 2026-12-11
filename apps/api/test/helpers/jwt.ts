@@ -13,6 +13,8 @@ export function makeJwt(
   const alg = opts.alg ?? 'HS256';
   const unsigned = `${b64url({ alg, typ: 'JWT' })}.${b64url(payload)}`;
   if (alg === 'none') return `${unsigned}.`;
-  const signature = createHmac('sha256', opts.secret ?? '').update(unsigned).digest('base64url');
+  const signature = createHmac('sha256', opts.secret ?? '')
+    .update(unsigned)
+    .digest('base64url');
   return `${unsigned}.${signature}`;
 }
