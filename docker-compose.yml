@@ -1,0 +1,24 @@
+# Local development infrastructure.
+# Credentials here are for local development only — never reuse them anywhere real.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: procurement # owner role: runs migrations (bypasses RLS)
+      POSTGRES_PASSWORD: procurement
+      POSTGRES_DB: procurement
+    ports:
+      - '5434:5432' # 5432/5433 are taken on the host
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Scripts in this folder run once, on the very first start (empty volume).
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U procurement -d procurement']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
