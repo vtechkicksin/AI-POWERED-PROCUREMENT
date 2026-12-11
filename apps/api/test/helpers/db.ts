@@ -27,11 +27,18 @@ export function createTestDb(prefix: string) {
     orgId: string | null;
     localPart: string;
     role?: Role;
+    passwordHash?: string;
   }): Promise<string> {
     const { rows } = await owner.query<{ id: string }>(
       `INSERT INTO users (org_id, email, password_hash, full_name, role)
-       VALUES ($1, $2, 'not-a-real-hash', $3, $4) RETURNING id`,
-      [opts.orgId, email(opts.localPart), opts.localPart, opts.role ?? 'employee'],
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [
+        opts.orgId,
+        email(opts.localPart),
+        opts.passwordHash ?? 'not-a-real-hash',
+        opts.localPart,
+        opts.role ?? 'employee',
+      ],
     );
     return rows[0]!.id;
   }
@@ -40,6 +47,12 @@ export function createTestDb(prefix: string) {
   async function cleanup(): Promise<void> {
     const orgFilter = `SELECT id FROM organizations WHERE slug LIKE $1`;
     await owner.query(`DELETE FROM audit_log WHERE org_id IN (${orgFilter})`, [`${prefix}-%`]);
+    // Platform-level entries (org_id NULL) written by this file's super_admin users.
+    await owner.query(
+      `DELETE FROM audit_log WHERE org_id IS NULL
+         AND actor_user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
+      [`%@${prefix}.test`],
+    );
     await owner.query(`DELETE FROM users WHERE email LIKE $1`, [`%@${prefix}.test`]);
     await owner.query(`DELETE FROM organizations WHERE slug LIKE $1`, [`${prefix}-%`]);
   }

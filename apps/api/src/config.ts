@@ -12,6 +12,11 @@ const configSchema = z.object({
   // Runtime connection: the restricted app_user role, so row-level security always applies.
   DATABASE_URL: z.url(),
   JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  // How long a login token stays valid, e.g. "8h", "30m".
+  JWT_EXPIRES_IN: z
+    .string()
+    .regex(/^\d+[smhd]$/, 'must look like 30m, 8h or 1d')
+    .default('8h'),
 });
 
 export type Config = z.infer<typeof configSchema>;
