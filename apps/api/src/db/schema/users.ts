@@ -6,6 +6,7 @@ import {
   pgTable,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
@@ -37,6 +38,9 @@ export const users = pgTable(
     // lower(): "A@x.com" and "a@x.com" are the same account.
     uniqueIndex('users_email_lower_uq').on(sql`lower(${t.email})`),
     index('users_org_id_idx').on(t.orgId),
+    // Lets tenant tables reference (user_id, org_id) together, so a row can't name a user
+    // from another organization (same pattern as suppliers_id_org_uq).
+    unique('users_id_org_uq').on(t.id, t.orgId),
     // Enforced by the database, not just app code: only super_admin may have no organization,
     // and super_admin must NOT belong to one.
     check(

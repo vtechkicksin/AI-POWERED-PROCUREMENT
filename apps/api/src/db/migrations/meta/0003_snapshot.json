@@ -63,9 +63,7 @@
         "organizations_slug_unique": {
           "name": "organizations_slug_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+          "columns": ["slug"]
         }
       },
       "policies": {},
@@ -185,12 +183,8 @@
           "name": "users_org_id_organizations_id_fk",
           "tableFrom": "users",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -311,12 +305,8 @@
           "name": "audit_log_org_id_organizations_id_fk",
           "tableFrom": "audit_log",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         },
@@ -324,12 +314,8 @@
           "name": "audit_log_actor_user_id_users_id_fk",
           "tableFrom": "audit_log",
           "tableTo": "users",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
           "onDelete": "set null",
           "onUpdate": "no action"
         }
@@ -447,14 +433,8 @@
           "name": "supplier_contacts_supplier_fk",
           "tableFrom": "supplier_contacts",
           "tableTo": "suppliers",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
+          "columnsTo": ["id", "org_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -549,14 +529,8 @@
           "name": "supplier_deliveries_supplier_fk",
           "tableFrom": "supplier_deliveries",
           "tableTo": "suppliers",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
+          "columnsTo": ["id", "org_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -706,14 +680,8 @@
           "name": "supplier_products_supplier_fk",
           "tableFrom": "supplier_products",
           "tableTo": "suppliers",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
+          "columnsTo": ["id", "org_id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -936,12 +904,8 @@
           "name": "suppliers_org_id_organizations_id_fk",
           "tableFrom": "suppliers",
           "tableTo": "organizations",
-          "columnsFrom": [
-            "org_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["org_id"],
+          "columnsTo": ["id"],
           "onDelete": "restrict",
           "onUpdate": "no action"
         }
@@ -951,10 +915,7 @@
         "suppliers_id_org_uq": {
           "name": "suppliers_id_org_uq",
           "nullsNotDistinct": false,
-          "columns": [
-            "id",
-            "org_id"
-          ]
+          "columns": ["id", "org_id"]
         }
       },
       "policies": {},
@@ -979,48 +940,22 @@
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "super_admin",
-        "org_admin",
-        "procurement_manager",
-        "employee",
-        "approver"
-      ]
+      "values": ["super_admin", "org_admin", "procurement_manager", "employee", "approver"]
     },
     "public.payment_terms_type": {
       "name": "payment_terms_type",
       "schema": "public",
-      "values": [
-        "advance",
-        "cod",
-        "net"
-      ]
+      "values": ["advance", "cod", "net"]
     },
     "public.product_unit": {
       "name": "product_unit",
       "schema": "public",
-      "values": [
-        "each",
-        "kg",
-        "g",
-        "t",
-        "m",
-        "m2",
-        "m3",
-        "l",
-        "box",
-        "set",
-        "hour"
-      ]
+      "values": ["each", "kg", "g", "t", "m", "m2", "m3", "l", "box", "set", "hour"]
     },
     "public.supplier_status": {
       "name": "supplier_status",
       "schema": "public",
-      "values": [
-        "active",
-        "inactive",
-        "blocked"
-      ]
+      "values": ["active", "inactive", "blocked"]
     }
   },
   "schemas": {},

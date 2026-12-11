@@ -36,6 +36,20 @@
       "when": 1796992419664,
       "tag": "0004_suppliers_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796995160488,
+      "tag": "0005_purchase_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796995173842,
+      "tag": "0006_purchase_requests_rls",
+      "breakpoints": true
     }
   ]
 }

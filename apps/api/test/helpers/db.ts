@@ -53,6 +53,11 @@ export function createTestDb(prefix: string) {
          AND actor_user_id IN (SELECT id FROM users WHERE email LIKE $1)`,
       [`%@${prefix}.test`],
     );
+    // Purchase requests first (they point at users and suppliers); items/events cascade.
+    await owner.query(`DELETE FROM purchase_requests WHERE org_id IN (${orgFilter})`, [
+      `${prefix}-%`,
+    ]);
+    await owner.query(`DELETE FROM org_counters WHERE org_id IN (${orgFilter})`, [`${prefix}-%`]);
     // Supplier child rows (contacts, products, deliveries) go with ON DELETE CASCADE.
     await owner.query(`DELETE FROM suppliers WHERE org_id IN (${orgFilter})`, [`${prefix}-%`]);
     await owner.query(`DELETE FROM users WHERE email LIKE $1`, [`%@${prefix}.test`]);

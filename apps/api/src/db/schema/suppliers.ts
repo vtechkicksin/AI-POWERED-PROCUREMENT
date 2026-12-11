@@ -148,6 +148,8 @@ export const supplierProducts = pgTable(
   },
   (t) => [
     childOf('supplier_products_supplier_fk', t),
+    // Referenced as (id, org_id) by purchase request items.
+    unique('supplier_products_id_org_uq').on(t.id, t.orgId),
     uniqueIndex('supplier_products_sku_uq').on(t.supplierId, sql`lower(${t.sku})`),
     index('supplier_products_org_category_idx').on(t.orgId, t.category),
     check('supplier_products_price_nonnegative', sql`${t.unitPrice} >= 0`),

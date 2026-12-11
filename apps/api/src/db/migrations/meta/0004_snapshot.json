@@ -62,9 +62,7 @@
       "uniqueConstraints": {
         "organizations_slug_unique": {
           "name": "organizations_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "nullsNotDistinct": false
         }
       },
@@ -184,13 +182,9 @@
         "users_org_id_organizations_id_fk": {
           "name": "users_org_id_organizations_id_fk",
           "tableFrom": "users",
-          "columnsFrom": [
-            "org_id"
-          ],
+          "columnsFrom": ["org_id"],
           "tableTo": "organizations",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -310,26 +304,18 @@
         "audit_log_org_id_organizations_id_fk": {
           "name": "audit_log_org_id_organizations_id_fk",
           "tableFrom": "audit_log",
-          "columnsFrom": [
-            "org_id"
-          ],
+          "columnsFrom": ["org_id"],
           "tableTo": "organizations",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "audit_log_actor_user_id_users_id_fk": {
           "name": "audit_log_actor_user_id_users_id_fk",
           "tableFrom": "audit_log",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
+          "columnsFrom": ["actor_user_id"],
           "tableTo": "users",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -446,15 +432,9 @@
         "supplier_contacts_supplier_fk": {
           "name": "supplier_contacts_supplier_fk",
           "tableFrom": "supplier_contacts",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -548,15 +528,9 @@
         "supplier_deliveries_supplier_fk": {
           "name": "supplier_deliveries_supplier_fk",
           "tableFrom": "supplier_deliveries",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -705,15 +679,9 @@
         "supplier_products_supplier_fk": {
           "name": "supplier_products_supplier_fk",
           "tableFrom": "supplier_products",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -935,13 +903,9 @@
         "suppliers_org_id_organizations_id_fk": {
           "name": "suppliers_org_id_organizations_id_fk",
           "tableFrom": "suppliers",
-          "columnsFrom": [
-            "org_id"
-          ],
+          "columnsFrom": ["org_id"],
           "tableTo": "organizations",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -950,10 +914,7 @@
       "uniqueConstraints": {
         "suppliers_id_org_uq": {
           "name": "suppliers_id_org_uq",
-          "columns": [
-            "id",
-            "org_id"
-          ],
+          "columns": ["id", "org_id"],
           "nullsNotDistinct": false
         }
       },
@@ -979,48 +940,22 @@
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "super_admin",
-        "org_admin",
-        "procurement_manager",
-        "employee",
-        "approver"
-      ]
+      "values": ["super_admin", "org_admin", "procurement_manager", "employee", "approver"]
     },
     "public.payment_terms_type": {
       "name": "payment_terms_type",
       "schema": "public",
-      "values": [
-        "advance",
-        "cod",
-        "net"
-      ]
+      "values": ["advance", "cod", "net"]
     },
     "public.product_unit": {
       "name": "product_unit",
       "schema": "public",
-      "values": [
-        "each",
-        "kg",
-        "g",
-        "t",
-        "m",
-        "m2",
-        "m3",
-        "l",
-        "box",
-        "set",
-        "hour"
-      ]
+      "values": ["each", "kg", "g", "t", "m", "m2", "m3", "l", "box", "set", "hour"]
     },
     "public.supplier_status": {
       "name": "supplier_status",
       "schema": "public",
-      "values": [
-        "active",
-        "inactive",
-        "blocked"
-      ]
+      "values": ["active", "inactive", "blocked"]
     }
   },
   "schemas": {},
