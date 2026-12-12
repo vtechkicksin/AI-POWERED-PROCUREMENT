@@ -62,9 +62,7 @@
       "uniqueConstraints": {
         "organizations_slug_unique": {
           "name": "organizations_slug_unique",
-          "columns": [
-            "slug"
-          ],
+          "columns": ["slug"],
           "nullsNotDistinct": false
         }
       },
@@ -184,13 +182,9 @@
         "users_org_id_organizations_id_fk": {
           "name": "users_org_id_organizations_id_fk",
           "tableFrom": "users",
-          "columnsFrom": [
-            "org_id"
-          ],
+          "columnsFrom": ["org_id"],
           "tableTo": "organizations",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -199,10 +193,7 @@
       "uniqueConstraints": {
         "users_id_org_uq": {
           "name": "users_id_org_uq",
-          "columns": [
-            "id",
-            "org_id"
-          ],
+          "columns": ["id", "org_id"],
           "nullsNotDistinct": false
         }
       },
@@ -319,26 +310,18 @@
         "audit_log_org_id_organizations_id_fk": {
           "name": "audit_log_org_id_organizations_id_fk",
           "tableFrom": "audit_log",
-          "columnsFrom": [
-            "org_id"
-          ],
+          "columnsFrom": ["org_id"],
           "tableTo": "organizations",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "audit_log_actor_user_id_users_id_fk": {
           "name": "audit_log_actor_user_id_users_id_fk",
           "tableFrom": "audit_log",
-          "columnsFrom": [
-            "actor_user_id"
-          ],
+          "columnsFrom": ["actor_user_id"],
           "tableTo": "users",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "set null"
         }
@@ -455,15 +438,9 @@
         "supplier_contacts_supplier_fk": {
           "name": "supplier_contacts_supplier_fk",
           "tableFrom": "supplier_contacts",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -557,15 +534,9 @@
         "supplier_deliveries_supplier_fk": {
           "name": "supplier_deliveries_supplier_fk",
           "tableFrom": "supplier_deliveries",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -714,15 +685,9 @@
         "supplier_products_supplier_fk": {
           "name": "supplier_products_supplier_fk",
           "tableFrom": "supplier_products",
-          "columnsFrom": [
-            "supplier_id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_id", "org_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         }
@@ -731,10 +696,7 @@
       "uniqueConstraints": {
         "supplier_products_id_org_uq": {
           "name": "supplier_products_id_org_uq",
-          "columns": [
-            "id",
-            "org_id"
-          ],
+          "columns": ["id", "org_id"],
           "nullsNotDistinct": false
         }
       },
@@ -953,13 +915,9 @@
         "suppliers_org_id_organizations_id_fk": {
           "name": "suppliers_org_id_organizations_id_fk",
           "tableFrom": "suppliers",
-          "columnsFrom": [
-            "org_id"
-          ],
+          "columnsFrom": ["org_id"],
           "tableTo": "organizations",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -968,10 +926,7 @@
       "uniqueConstraints": {
         "suppliers_id_org_uq": {
           "name": "suppliers_id_org_uq",
-          "columns": [
-            "id",
-            "org_id"
-          ],
+          "columns": ["id", "org_id"],
           "nullsNotDistinct": false
         }
       },
@@ -1026,13 +981,9 @@
         "org_counters_org_id_organizations_id_fk": {
           "name": "org_counters_org_id_organizations_id_fk",
           "tableFrom": "org_counters",
-          "columnsFrom": [
-            "org_id"
-          ],
+          "columnsFrom": ["org_id"],
           "tableTo": "organizations",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         }
@@ -1040,11 +991,7 @@
       "compositePrimaryKeys": {
         "org_counters_pk": {
           "name": "org_counters_pk",
-          "columns": [
-            "org_id",
-            "name",
-            "year"
-          ]
+          "columns": ["org_id", "name", "year"]
         }
       },
       "uniqueConstraints": {},
@@ -1141,30 +1088,18 @@
         "purchase_request_events_request_fk": {
           "name": "purchase_request_events_request_fk",
           "tableFrom": "purchase_request_events",
-          "columnsFrom": [
-            "purchase_request_id",
-            "org_id"
-          ],
+          "columnsFrom": ["purchase_request_id", "org_id"],
           "tableTo": "purchase_requests",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "purchase_request_events_actor_fk": {
           "name": "purchase_request_events_actor_fk",
           "tableFrom": "purchase_request_events",
-          "columnsFrom": [
-            "actor_user_id",
-            "org_id"
-          ],
+          "columnsFrom": ["actor_user_id", "org_id"],
           "tableTo": "users",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1242,30 +1177,18 @@
         "purchase_request_items_request_fk": {
           "name": "purchase_request_items_request_fk",
           "tableFrom": "purchase_request_items",
-          "columnsFrom": [
-            "purchase_request_id",
-            "org_id"
-          ],
+          "columnsFrom": ["purchase_request_id", "org_id"],
           "tableTo": "purchase_requests",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "cascade"
         },
         "purchase_request_items_product_fk": {
           "name": "purchase_request_items_product_fk",
           "tableFrom": "purchase_request_items",
-          "columnsFrom": [
-            "supplier_product_id",
-            "org_id"
-          ],
+          "columnsFrom": ["supplier_product_id", "org_id"],
           "tableTo": "supplier_products",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1274,10 +1197,7 @@
       "uniqueConstraints": {
         "purchase_request_items_line_uq": {
           "name": "purchase_request_items_line_uq",
-          "columns": [
-            "purchase_request_id",
-            "line_no"
-          ],
+          "columns": ["purchase_request_id", "line_no"],
           "nullsNotDistinct": false
         }
       },
@@ -1495,43 +1415,27 @@
         "purchase_requests_org_id_organizations_id_fk": {
           "name": "purchase_requests_org_id_organizations_id_fk",
           "tableFrom": "purchase_requests",
-          "columnsFrom": [
-            "org_id"
-          ],
+          "columnsFrom": ["org_id"],
           "tableTo": "organizations",
-          "columnsTo": [
-            "id"
-          ],
+          "columnsTo": ["id"],
           "onUpdate": "no action",
           "onDelete": "restrict"
         },
         "purchase_requests_requester_fk": {
           "name": "purchase_requests_requester_fk",
           "tableFrom": "purchase_requests",
-          "columnsFrom": [
-            "requester_id",
-            "org_id"
-          ],
+          "columnsFrom": ["requester_id", "org_id"],
           "tableTo": "users",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         },
         "purchase_requests_preferred_supplier_fk": {
           "name": "purchase_requests_preferred_supplier_fk",
           "tableFrom": "purchase_requests",
-          "columnsFrom": [
-            "preferred_supplier_id",
-            "org_id"
-          ],
+          "columnsFrom": ["preferred_supplier_id", "org_id"],
           "tableTo": "suppliers",
-          "columnsTo": [
-            "id",
-            "org_id"
-          ],
+          "columnsTo": ["id", "org_id"],
           "onUpdate": "no action",
           "onDelete": "no action"
         }
@@ -1540,18 +1444,12 @@
       "uniqueConstraints": {
         "purchase_requests_id_org_uq": {
           "name": "purchase_requests_id_org_uq",
-          "columns": [
-            "id",
-            "org_id"
-          ],
+          "columns": ["id", "org_id"],
           "nullsNotDistinct": false
         },
         "purchase_requests_org_number_uq": {
           "name": "purchase_requests_org_number_uq",
-          "columns": [
-            "org_id",
-            "number"
-          ],
+          "columns": ["org_id", "number"],
           "nullsNotDistinct": false
         }
       },
@@ -1577,71 +1475,32 @@
     "public.user_role": {
       "name": "user_role",
       "schema": "public",
-      "values": [
-        "super_admin",
-        "org_admin",
-        "procurement_manager",
-        "employee",
-        "approver"
-      ]
+      "values": ["super_admin", "org_admin", "procurement_manager", "employee", "approver"]
     },
     "public.payment_terms_type": {
       "name": "payment_terms_type",
       "schema": "public",
-      "values": [
-        "advance",
-        "cod",
-        "net"
-      ]
+      "values": ["advance", "cod", "net"]
     },
     "public.product_unit": {
       "name": "product_unit",
       "schema": "public",
-      "values": [
-        "each",
-        "kg",
-        "g",
-        "t",
-        "m",
-        "m2",
-        "m3",
-        "l",
-        "box",
-        "set",
-        "hour"
-      ]
+      "values": ["each", "kg", "g", "t", "m", "m2", "m3", "l", "box", "set", "hour"]
     },
     "public.supplier_status": {
       "name": "supplier_status",
       "schema": "public",
-      "values": [
-        "active",
-        "inactive",
-        "blocked"
-      ]
+      "values": ["active", "inactive", "blocked"]
     },
     "public.priority": {
       "name": "priority",
       "schema": "public",
-      "values": [
-        "low",
-        "normal",
-        "high",
-        "urgent"
-      ]
+      "values": ["low", "normal", "high", "urgent"]
     },
     "public.purchase_request_status": {
       "name": "purchase_request_status",
       "schema": "public",
-      "values": [
-        "draft",
-        "submitted",
-        "in_review",
-        "approved",
-        "rejected",
-        "cancelled",
-        "ordered"
-      ]
+      "values": ["draft", "submitted", "in_review", "approved", "rejected", "cancelled", "ordered"]
     }
   },
   "schemas": {},
